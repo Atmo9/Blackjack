@@ -1,0 +1,58 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.4">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">import express from "express";</p>
+<p class="p1">import fetch from "node-fetch";</p>
+<p class="p1">import cors from "cors";</p>
+<p class="p2"><br></p>
+<p class="p1">const app = express();</p>
+<p class="p1">app.use(express.json());</p>
+<p class="p1">app.use(cors());</p>
+<p class="p2"><br></p>
+<p class="p1">const OPENAI_KEY = "PASTE_YOUR_OPENAI_KEY_HERE";</p>
+<p class="p2"><br></p>
+<p class="p1">app.post("/api/chat", async (req, res) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const { mode, text } = req.body;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let reply = "";</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (mode === "polaris") {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const r = await fetch("https://api.openai.com/v1/chat/completions", {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>method: "POST",</p>
+<p class="p1"><span class="Apple-converted-space">        </span>headers: {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>"Authorization": `Bearer ${OPENAI_KEY}`,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>"Content-Type": "application/json"</p>
+<p class="p1"><span class="Apple-converted-space">        </span>},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>body: JSON.stringify({</p>
+<p class="p1"><span class="Apple-converted-space">          </span>model: "gpt-4.1-mini",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>messages: [{ role: "user", content: text }]</p>
+<p class="p1"><span class="Apple-converted-space">        </span>})</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const j = await r.json();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>reply = j.choices[0].message.content;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (mode === "nano") {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>reply = "🍌 Nano Banana AI says: " + text;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>res.json({ reply });</p>
+<p class="p1"><span class="Apple-converted-space">  </span>} catch (e) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>res.json({ reply: "Error: " + e.message });</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1">});</p>
+<p class="p2"><br></p>
+<p class="p1">app.listen(3000, () =&gt; console.log("Polaris server running on http://localhost:3000"));</p>
+</body>
+</html>
