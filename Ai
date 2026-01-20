@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Polaris AI Hub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{margin:0;font-family:Arial;background:#0b0b12;color:white;height:100vh;display:flex;flex-direction:column;}
+header{background:black;padding:15px;text-align:center;font-size:22px;font-weight:bold;}
+#tabs{display:flex;background:#111;}
+.tab{flex:1;padding:10px;text-align:center;cursor:pointer;transition:0.2s;}
+.tab.active{color:#00ff99;border-bottom:3px solid #00ff99;}
+#chat{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;}
+.msg{margin:10px;padding:10px;border-radius:10px;max-width:80%;}
+.user{background:#00aaff;margin-left:auto;}
+.ai{background:#333;}
+footer{display:flex;padding:10px;background:black;}
+input{flex:1;padding:10px;border-radius:10px;border:none;font-size:16px;}
+button{margin-left:10px;padding:10px 15px;border:none;border-radius:10px;background:#00ff99;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<header>🌌 Polaris AI Hub</header>
+
+<div id="tabs">
+<div class="tab active" onclick="setMode('polaris')">Polaris</div>
+<div class="tab" onclick="setMode('nano')">Nano Banana</div>
+</div>
+
+<div id="chat"></div>
+
+<footer>
+<input id="input" placeholder="Ask anything..." />
+<button onclick="send()">Send</button>
+</footer>
+
+<script>
+let mode="polaris";
+const chat=document.getElementById("chat");
+
+// Switch AI modes
+function setMode(m){
+mode=m;
+document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+event.target.classList.add("active");
+addAI("Switched to "+m.toUpperCase()+" mode.");
+}
+
+// Display messages
+function addUser(t){
+let d=document.createElement("div");
+d.className="msg user";
+d.innerText=t;
+chat.appendChild(d);
+chat.scrollTop=chat.scrollHeight;
+}
+function addAI(t){
+let d=document.createElement("div");
+d.className="msg ai";
+d.innerText=t;
+chat.appendChild(d);
+chat.scrollTop=chat.scrollHeight;
+}
+
+// Send messages
+function send(){
+let input=document.getElementById("input");
+let text=input.value.trim();
+if(!text) return;
+addUser(text);
+input.value="";
+
+// Simulate AI responses
+setTimeout(()=>{
+if(mode=="polaris") addAI("🌌 Polaris AI says: "+text);
+if(mode=="nano") addAI("🍌 Nano Banana AI says: "+text);
+},400);
+}
+</script>
+
+</body>
+</html>
+import express from "express";
+import fetch from "node-fetch";
+import cors from "cors";
+
+const app = express();
+app.use(express.json());
+app.use(cors());
+
+const OPENAI_KEY = "PASTE_YOUR_OPENAI_KEY_HERE";
+
+app.post("/api/chat", async (req, res) => {
+  const { mode, text } = req.body;
+  try {
+    let reply = "";
+
+    if (mode === "polaris") {
+      const r = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${OPENAI_KEY}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: "gpt-4.1-mini",
+          messages: [{ role: "user", content: text }]
+        })
+      });
+      const j = await r.json();
+      reply = j.choices[0].message.content;
+    }
+
+    if (mode === "nano") {
+      reply = "🍌 Nano Banana AI says: " + text;
+    }
+
+    res.json({ reply });
+  } catch (e) {
+    res.json({ reply: "Error: " + e.message });
+  }
+});
+
+app.listen(3000, () => console.log("Polaris server running on http://localhost:3000"));
+async function send(){
+  let input = document.getElementById("input");
+  let text = input.value.trim();
+  if(!text) return;
+  addUser(text);
+  input.value="";
+
+  const res = await fetch("http://localhost:3000/api/chat",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({mode, text})
+  });
+  const data = await res.json();
+  addAI(data.reply);
+}
+npm init -y
+npm install express node-fetch cors
+node server.js
+<meta name="description" content="Polaris AI Hub – your personal AI assistant online. Ask questions, chat, and explore AI.">
+<meta name="keywords" content="AI, chatbot, Polaris, Nano Banana, AI assistant">
+<meta name="author" content="Your Name">
+<title>Polaris AI Hub | Your AI Assistant Online</title>
