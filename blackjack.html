@@ -1,0 +1,149 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.4">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Times; color: #ffffff; -webkit-text-stroke: #ffffff}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Times; color: #ffffff; -webkit-text-stroke: #ffffff; min-height: 14.0px}
+    span.s1 {font-kerning: none}
+  </style>
+</head>
+<body>
+<p class="p1"><span class="s1">&lt;!DOCTYPE html&gt;</span></p>
+<p class="p1"><span class="s1">&lt;html&gt;</span></p>
+<p class="p1"><span class="s1">&lt;head&gt;</span></p>
+<p class="p1"><span class="s1">&lt;title&gt;Casino Blackjack&lt;/title&gt;</span></p>
+<p class="p1"><span class="s1">&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</span></p>
+<p class="p1"><span class="s1">&lt;style&gt;</span></p>
+<p class="p1"><span class="s1">body{</span></p>
+<p class="p1"><span class="s1">background:radial-gradient(circle,#0a5,#020);</span></p>
+<p class="p1"><span class="s1">font-family:Arial;</span></p>
+<p class="p1"><span class="s1">color:white;</span></p>
+<p class="p1"><span class="s1">text-align:center;</span></p>
+<p class="p1"><span class="s1">margin:0;</span></p>
+<p class="p1"><span class="s1">}</span></p>
+<p class="p1"><span class="s1">.card{display:inline-block;padding:10px;background:white;color:black;border-radius:8px;margin:5px;font-size:20px;animation:flip .3s}</span></p>
+<p class="p1"><span class="s1">@keyframes flip{from{transform:rotateY(90deg)}to{transform:rotateY(0)}}</span></p>
+<p class="p1"><span class="s1">button{padding:10px 15px;margin:5px;font-size:16px;border-radius:8px;border:none;background:#ffd700}</span></p>
+<p class="p1"><span class="s1">#table{padding:20px}</span></p>
+<p class="p1"><span class="s1">input{font-size:16px;padding:5px}</span></p>
+<p class="p1"><span class="s1">.chips{font-size:20px;color:#ffd700}</span></p>
+<p class="p1"><span class="s1">&lt;/style&gt;</span></p>
+<p class="p1"><span class="s1">&lt;/head&gt;</span></p>
+<p class="p1"><span class="s1">&lt;body&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">&lt;h1&gt;🃏 Casino Blackjack&lt;/h1&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">&lt;div id="table"&gt;&lt;/div&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">&lt;script&gt;</span></p>
+<p class="p1"><span class="s1">let deck=[]</span></p>
+<p class="p1"><span class="s1">let player=[]</span></p>
+<p class="p1"><span class="s1">let dealer=[]</span></p>
+<p class="p1"><span class="s1">let chips=1000</span></p>
+<p class="p1"><span class="s1">let bet=0</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">let sndDeal=new Audio("https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg")</span></p>
+<p class="p1"><span class="s1">let sndWin=new Audio("https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg")</span></p>
+<p class="p1"><span class="s1">let sndLose=new Audio("https://actions.google.com/sounds/v1/cartoon/boing.ogg")</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">function shuffle(){</span></p>
+<p class="p1"><span class="s1">let suits=["♠","♥","♦","♣"]</span></p>
+<p class="p1"><span class="s1">let vals=["A","2","3","4","5","6","7","8","9","10","J","Q","K"]</span></p>
+<p class="p1"><span class="s1">deck=[]</span></p>
+<p class="p1"><span class="s1">for(let s of suits)for(let v of vals)deck.push(v+s)</span></p>
+<p class="p1"><span class="s1">deck.sort(()=&gt;Math.random()-.5)</span></p>
+<p class="p1"><span class="s1">}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">function val(c){</span></p>
+<p class="p1"><span class="s1">let v=c.slice(0,-1)</span></p>
+<p class="p1"><span class="s1">if(v=="A")return 11</span></p>
+<p class="p1"><span class="s1">if(["K","Q","J"].includes(v))return 10</span></p>
+<p class="p1"><span class="s1">return parseInt(v)</span></p>
+<p class="p1"><span class="s1">}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">function total(h){</span></p>
+<p class="p1"><span class="s1">let t=0,a=0</span></p>
+<p class="p1"><span class="s1">for(let c of h){</span></p>
+<p class="p1"><span class="s1">let v=val(c)</span></p>
+<p class="p1"><span class="s1">if(v==11)a++</span></p>
+<p class="p1"><span class="s1">t+=v</span></p>
+<p class="p1"><span class="s1">}</span></p>
+<p class="p1"><span class="s1">while(t&gt;21&amp;&amp;a&gt;0){t-=10;a--}</span></p>
+<p class="p1"><span class="s1">return t</span></p>
+<p class="p1"><span class="s1">}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">function start(){</span></p>
+<p class="p1"><span class="s1">document.getElementById("table").innerHTML=`</span></p>
+<p class="p1"><span class="s1">&lt;div class="chips"&gt;Chips: $${chips}&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1">Bet: &lt;input id="bet" type="number" value="50" min="10"&gt;&lt;br&gt;</span></p>
+<p class="p1"><span class="s1">&lt;button onclick="deal()"&gt;Deal&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1">`</span></p>
+<p class="p1"><span class="s1">}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">function deal(){</span></p>
+<p class="p1"><span class="s1">bet=parseInt(document.getElementById("bet").value)</span></p>
+<p class="p1"><span class="s1">if(bet&gt;chips||bet&lt;10)return alert("Invalid bet")</span></p>
+<p class="p1"><span class="s1">chips-=bet</span></p>
+<p class="p1"><span class="s1">shuffle()</span></p>
+<p class="p1"><span class="s1">player=[deck.pop(),deck.pop()]</span></p>
+<p class="p1"><span class="s1">dealer=[deck.pop(),deck.pop()]</span></p>
+<p class="p1"><span class="s1">sndDeal.play()</span></p>
+<p class="p1"><span class="s1">show()</span></p>
+<p class="p1"><span class="s1">}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">function show(msg=""){</span></p>
+<p class="p1"><span class="s1">document.getElementById("table").innerHTML=`</span></p>
+<p class="p1"><span class="s1">&lt;div class="chips"&gt;Chips: $${chips}&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1">&lt;h3&gt;Dealer&lt;/h3&gt;</span></p>
+<p class="p1"><span class="s1">&lt;div&gt;${dealer[0]}&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1">&lt;h3&gt;You (${total(player)})&lt;/h3&gt;</span></p>
+<p class="p1"><span class="s1">&lt;div&gt;${player.map(c=&gt;`&lt;span class="card"&gt;${c}&lt;/span&gt;`).join("")}&lt;/div&gt;&lt;br&gt;</span></p>
+<p class="p1"><span class="s1">&lt;button onclick="hit()"&gt;Hit&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1">&lt;button onclick="stand()"&gt;Stand&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1">&lt;p&gt;${msg}&lt;/p&gt;</span></p>
+<p class="p1"><span class="s1">`</span></p>
+<p class="p1"><span class="s1">}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">function hit(){</span></p>
+<p class="p1"><span class="s1">player.push(deck.pop())</span></p>
+<p class="p1"><span class="s1">sndDeal.play()</span></p>
+<p class="p1"><span class="s1">if(total(player)&gt;21)end()</span></p>
+<p class="p1"><span class="s1">else show()</span></p>
+<p class="p1"><span class="s1">}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">function stand(){</span></p>
+<p class="p1"><span class="s1">while(total(dealer)&lt;17)dealer.push(deck.pop())</span></p>
+<p class="p1"><span class="s1">end()</span></p>
+<p class="p1"><span class="s1">}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">function end(){</span></p>
+<p class="p1"><span class="s1">let p=total(player),d=total(dealer)</span></p>
+<p class="p1"><span class="s1">let msg=""</span></p>
+<p class="p1"><span class="s1">if(p&gt;21){msg="Bust! You lose.";sndLose.play()}</span></p>
+<p class="p1"><span class="s1">else if(d&gt;21||p&gt;d){chips+=bet*2;msg="You Win!";sndWin.play()}</span></p>
+<p class="p1"><span class="s1">else if(p==d){chips+=bet;msg="Push."}</span></p>
+<p class="p1"><span class="s1">else{msg="Dealer Wins.";sndLose.play()}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">document.getElementById("table").innerHTML=`</span></p>
+<p class="p1"><span class="s1">&lt;div class="chips"&gt;Chips: $${chips}&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1">&lt;h3&gt;Dealer (${d})&lt;/h3&gt;</span></p>
+<p class="p1"><span class="s1">${dealer.map(c=&gt;`&lt;span class="card"&gt;${c}&lt;/span&gt;`).join("")}</span></p>
+<p class="p1"><span class="s1">&lt;h3&gt;You (${p})&lt;/h3&gt;</span></p>
+<p class="p1"><span class="s1">${player.map(c=&gt;`&lt;span class="card"&gt;${c}&lt;/span&gt;`).join("")}</span></p>
+<p class="p1"><span class="s1">&lt;h2&gt;${msg}&lt;/h2&gt;</span></p>
+<p class="p1"><span class="s1">&lt;button onclick="start()"&gt;Play Again&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1">`</span></p>
+<p class="p1"><span class="s1">}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">start()</span></p>
+<p class="p1"><span class="s1">&lt;/script&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">&lt;/body&gt;</span></p>
+<p class="p1"><span class="s1">&lt;/html&gt;</span></p>
+</body>
+</html>
